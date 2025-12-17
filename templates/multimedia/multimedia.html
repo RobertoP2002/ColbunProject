@@ -1,0 +1,98 @@
+{% extends 'index.html' %}
+{% block contenido %}
+<div class="container mt-4">
+    <h2 class="alert alert-warning text-center">
+        <i class="bi bi-images"></i> Gestión de Galería
+    </h2>
+
+    <div class="mt-3 mb-3 text-end">
+        <a href="{% url 'cmultimedia' %}" class="btn btn-warning">
+            <i class="bi bi-cloud-upload"></i> Subir Archivo
+        </a>
+    </div>
+
+    <div class="row">
+        {% if multimedia %}
+        {% for m in multimedia %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                {% if m.tipo == 'IMAGEN' %}
+                <img src="/media/{{ m.url_almacenamiento }}" class="card-img-top" alt="{{ m.nombre_archivo }}"
+                    style="height: 200px; object-fit: cover;">
+                {% elif m.tipo == 'VIDEO' %}
+                <div class="card-img-top bg-dark d-flex align-items-center justify-content-center"
+                    style="height: 200px;">
+                    <i class="bi bi-play-circle text-white" style="font-size: 4rem;"></i>
+                </div>
+                {% else %}
+                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
+                    style="height: 200px;">
+                    <i class="bi bi-file-earmark-pdf text-white" style="font-size: 4rem;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ m.nombre_archivo }}</h5>
+                    <p class="card-text">
+                        <span class="badge bg-info">{{ m.tipo }}</span><br>
+                        <small class="text-muted">Subido: {{ m.fecha_subida|date:"d/m/Y" }}</small><br>
+                        <small class="text-muted">Por: {{ m.id_usuario_subida.nombre|default:"N/A" }}</small>
+                    </p>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="/media/{{ m.url_almacenamiento }}" class="btn btn-primary btn-sm" target="_blank">
+                        <i class="bi bi-eye"></i> Ver
+                    </a>
+                    <button class="btn btn-danger btn-sm" onclick="eliminar('{{ m.id_multimedia }}')">
+                        <i class="bi bi-trash"></i> Eliminar
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="col-12">
+            <p class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i> No hay archivos multimedia.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <a href="{% url 'inicio' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+</div>
+
+<script>
+    const eliminar = (id) => {
+        Swal.fire({
+            title: "¿Estás seguro de eliminar este archivo?",
+            text: "No podrás revertir los cambios",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#3085d6",
+            confirmButtonText: "Eliminar",
+            cancelButtonText: "Cancelar"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Crear formulario dinámico para enviar POST
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/colbun/eliminarmultimedia/' + id;
+
+                // Agregar token CSRF
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = 'csrfmiddlewaretoken';
+                csrfInput.value = csrfToken;
+                form.appendChild(csrfInput);
+
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galería - Centro Visitantes Colbún</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</head>
+<body>
+    {% include 'components/navbar.html' with public_mode=True %}
+
+    <!-- Header -->
+    <section class="bg-primary text-white py-4">
+        <div class="container text-center">
+            <h1><i class="bi bi-images"></i> Galería de Fotos</h1>
+            <p>Descubre el Centro de Visitantes a través de imágenes</p>
+        </div>
+    </section>
+
+    <!-- Galería -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row">
+                {% if imagenes %}
+                {% for img in imagenes %}
+                <div class="col-md-4 col-sm-6 mb-4">
+                    <div class="card shadow-sm">
+                        <img src="/media/{{ img.url_almacenamiento }}" class="card-img-top" alt="{{ img.nombre_archivo }}" style="height: 250px; object-fit: cover;">
+                        <div class="card-body">
+                            <h6 class="card-title">{{ img.nombre_archivo }}</h6>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar"></i> {{ img.fecha_subida|date:"d/m/Y" }}
+                                </small>
+                            </p>
+                            <button class="btn btn-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#modal{{ img.id_multimedia }}">
+                                <i class="bi bi-eye"></i> Ver Imagen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal para imagen completa -->
+                <div class="modal fade" id="modal{{ img.id_multimedia }}" tabindex="-1">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">{{ img.nombre_archivo }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <img src="/media/{{ img.url_almacenamiento }}" class="img-fluid" alt="{{ img.nombre_archivo }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="bi bi-exclamation-circle"></i> 
+                        No hay imágenes disponibles en este momento.
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4">
+        <div class="container text-center">
+            <p><i class="bi bi-lightning-charge-fill"></i> Centro de Visitantes Colbún - 2024</p>
+            <p>
+                <a href="mailto:contacto@colbun.cl" class="text-white text-decoration-none">
+                    <i class="bi bi-envelope"></i> contacto@colbun.cl
+                </a> | 
+                <a href="tel:+56123456789" class="text-white text-decoration-none">
+                    <i class="bi bi-telephone"></i> +56 12 345 6789
+                </a>
+            </p>
+        </div>
+    </footer>
+</body>
+</html>

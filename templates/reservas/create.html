@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitar Reserva - Centro Visitantes</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+
+    <style>
+        /* Variables CSS - Colores Colbún */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #84cc16 0%, #65a30d 100%);
+            --secondary-gradient: linear-gradient(135deg, #a3e635 0%, #84cc16 100%);
+            --success-gradient: linear-gradient(135deg, #84cc16 0%, #65a30d 100%);
+            --danger-gradient: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 15px rgba(132, 204, 22, 0.15);
+            --shadow-lg: 0 10px 30px rgba(132, 204, 22, 0.2);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --colbun-green: #84cc16;
+            --colbun-green-dark: #65a30d;
+            --colbun-green-light: #a3e635;
+        }
+
+        body {
+            background: #ffffff;
+            min-height: 100vh;
+        }
+
+        /* Contenedor principal con animación */
+        .main-container {
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header del formulario mejorado */
+        .form-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 40px 30px;
+            border-radius: 24px 24px 0 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .form-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Card principal mejorado */
+        .form-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        /* Progress Steps */
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            padding: 30px 40px;
+            background: linear-gradient(to bottom, #f8f9fa 0%, white 100%);
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            right: -50%;
+            width: 100%;
+            height: 3px;
+            background: #e9ecef;
+            z-index: 0;
+        }
+
+        .step.active:not(:last-child)::after {
+            background: linear-gradient(90deg, #84cc16 0%, #e9ecef 100%);
+        }
+
+        .step.completed:not(:last-child)::after {
+            background: #84cc16;
+        }
+
+        .step-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #e9ecef;
+            color: #6c757d;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            position: relative;
+            z-index: 1;
+            transition: var(--transition);
+            border: 4px solid white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .step.active .step-icon {
+            background: var(--primary-gradient);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: var(--shadow-md);
+        }
+
+        .step.completed .step-icon {
+            background: var(--success-gradient);
+            color: white;
+        }
+
+        .step-label {
+            display: block;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #6c757d;
+            transition: var(--transition);
+        }
+
+        .step.active .step-label {
+            color: #84cc16;
+        }
+
+        .step.completed .step-label {
+            color: #65a30d;
+        }
+
+        /* Form Body */
+        .form-body {
+            padding: 40px;
+        }
+
+        /* Form Groups mejorados */
+        .form-group-modern {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .form-group-modern label {
+            display: block;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group-modern label i {
+            color: #84cc16;
+            font-size: 1.1rem;
+        }
+
+        .form-group-modern input,
+        .form-group-modern select,
+        .form-group-modern textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: #f8f9fa;
+        }
+
+        .form-group-modern input:focus,
+        .form-group-modern select:focus,
+        .form-group-modern textarea:focus {
+            outline: none;
+            border-color: #84cc16;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-group-modern input:hover,
+        .form-group-modern select:hover,
+        .form-group-modern textarea:hover {
+            border-color: #cbd5e0;
+        }
+
+        /* Input con icono */
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a0aec0;
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        .input-with-icon input,
+        .input-with-icon select {
+            padding-right: 50px;
+        }
+
+        /* Alert mejorado */
+        .alert-modern {
+            background: linear-gradient(135deg, #ecfccb 0%, #d9f99d 100%);
+            border: none;
+            border-left: 4px solid #84cc16;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .alert-modern i {
+            font-size: 1.5rem;
+            color: #65a30d;
+            margin-right: 10px;
+        }
+
+        .alert-modern ul {
+            margin-bottom: 0;
+            margin-left: 35px;
+        }
+
+        .alert-modern li {
+            margin-bottom: 8px;
+            color: #4d7c0f;
+        }
+
+        /* Estilos para el selector de hora elegante */
+        .time-picker-wrapper {
+            position: relative;
+        }
+
+        .time-input-display {
+            cursor: pointer;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 18px 24px;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .time-input-display:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .time-input-display i {
+            margin-right: 10px;
+        }
+
+        .clock-picker-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .clock-picker-modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .clock-picker-container {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .clock-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .clock-header h3 {
+            color: #84cc16;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .selected-time-display {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #333;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            letter-spacing: 2px;
+        }
+
+        .clock-face {
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #84cc16 0%, #65a30d 100%);
+            margin: 0 auto 25px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(132, 204, 22, 0.3), inset 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .clock-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .clock-number {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .clock-number:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.15);
+        }
+
+        .clock-number.selected {
+            background: white;
+            color: #84cc16;
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .time-type-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .time-type-btn {
+            padding: 10px 30px;
+            border: 2px solid #84cc16;
+            background: white;
+            color: #84cc16;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .time-type-btn:hover {
+            background: #f7fee7;
+        }
+
+        .time-type-btn.active {
+            background: linear-gradient(135deg, #84cc16 0%, #65a30d 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(132, 204, 22, 0.3);
+        }
+
+        .clock-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .clock-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .clock-btn-cancel {
+            background: #f1f3f5;
+            color: #495057;
+        }
+
+        .clock-btn-cancel:hover {
+            background: #e9ecef;
+        }
+
+        .clock-btn-confirm {
+            background: linear-gradient(135deg, #84cc16 0%, #65a30d 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(132, 204, 22, 0.3);
+        }
+
+        .clock-btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(132, 204, 22, 0.4);
+        }
+
+        .time-restrictions {
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        /* Ocultar el input time nativo */
+        #id_hora_inicio {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Botones mejorados */
+        .btn-modern {
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            border: none;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-modern:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary-modern {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .btn-success-modern {
+            background: var(--success-gradient);
+            color: white;
+        }
+
+        .btn-secondary-modern {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary-modern:hover {
+            background: #cbd5e0;
+        }
+
+        /* Grid de formulario */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        /* Footer de acciones */
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 40px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            gap: 15px;
+        }
+
+        /* Validación visual */
+        .form-group-modern.valid input,
+        .form-group-modern.valid select,
+        .form-group-modern.valid textarea {
+            border-color: #84cc16;
+            background: #f7fee7;
+        }
+
+        .form-group-modern.invalid input,
+        .form-group-modern.invalid select,
+        .form-group-modern.invalid textarea {
+            border-color: #eb3349;
+            background: #fef2f2;
+        }
+
+        .validation-message {
+            margin-top: 8px;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .validation-message.error {
+            color: #dc2626;
+        }
+
+        .validation-message.success {
+            color: #16a34a;
+        }
+
+        /* Características destacadas */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #e2e8f0;
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            border-color: #84cc16;
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .feature-card i {
+            font-size: 2.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .feature-card h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .feature-card p {
+            font-size: 0.875rem;
+            color: #718096;
+            margin: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .form-body {
+                padding: 25px;
+            }
+
+            .progress-steps {
+                padding: 20px 15px;
+            }
+
+            .step-label {
+                font-size: 0.75rem;
+            }
+
+            .step-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% include 'components/navbar.html' with public_mode=True %}
+
+    <div class="container mt-4 mb-5 main-container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+                <!-- Card principal del formulario -->
+                <div class="form-card">
+                    <!-- Header -->
+                    <div class="form-header">
+                        <h1>
+                            <i class="bi bi-calendar-check-fill"></i> Solicitud de Reserva
+                        </h1>
+                        <p>Reserva tu visita al Centro de Visitantes Angostura del Biobío</p>
+                    </div>
+
+                    <!-- Indicadores de progreso -->
+                    <div class="progress-steps">
+                        <div class="step active" data-step="1">
+                            <div class="step-icon">
+                                <i class="bi bi-person-circle"></i>
+                            </div>
+                            <span class="step-label">Información Personal</span>
+                        </div>
+                        <div class="step" data-step="2">
+                            <div class="step-icon">
+                                <i class="bi bi-calendar-event"></i>
+                            </div>
+                            <span class="step-label">Fecha y Hora</span>
+                        </div>
+                        <div class="step" data-step="3">
+                            <div class="step-icon">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+                            <span class="step-label">Detalles del Grupo</span>
+                        </div>
+                    </div>
+
+                    <!-- Características destacadas -->
+                    <div class="form-body">
+                        <div class="features-grid">
+                            <div class="feature-card">
+                                <i class="bi bi-shield-check"></i>
+                                <h4>Visita Segura</h4>
+                                <p>Protocolo de seguridad</p>
+                            </div>
+                            <div class="feature-card">
+                                <i class="bi bi-clock-history"></i>
+                                <h4>Confirmación Rápida</h4>
+                                <p>Respuesta en 24-48 hrs</p>
+                            </div>
+                            <div class="feature-card">
+                                <i class="bi bi-award"></i>
+                                <h4>Experiencia Única</h4>
+                                <p>Visita guiada profesional</p>
+                            </div>
+                        </div>
+
+                        <div class="alert-modern">
+                            <i class="bi bi-info-circle-fill"></i>
+                            <strong>Información Importante:</strong>
+                            <ul>
+                                <li>Capacidad máxima de 45 visitantes por grupo</li>
+                                <li>Horario de atención: 9:00 AM - 5:00 PM</li>
+                                <li>Recibirás confirmación por correo electrónico</li>
+                            </ul>
+                        </div>
+
+                        <form method="post" id="reservaForm">
+                            {% csrf_token %}
+
+                            <!-- Paso 1: Información Personal -->
+                            <div class="form-step active" id="step1">
+                                <h3 class="mb-4" style="color: #84cc16; font-weight: 700;">
+                                    <i class="bi bi-person-circle"></i> Información del Coordinador
+                                </h3>
+
+                                <div class="form-grid">
+                                    <div class="form-group-modern">
+                                        <label>
+                                            <i class="bi bi-person"></i>
+                                            {{ form.nombre_coordinador.label }}
+                                        </label>
+                                        {{ form.nombre_coordinador }}
+                                        {% if form.nombre_coordinador.errors %}
+                                            <div class="validation-message error">
+                                                <i class="bi bi-exclamation-circle"></i>
+                                                {{ form.nombre_coordinador.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="form-group-modern">
+                                        <label>
+                                            <i class="bi bi-envelope"></i>
+                                            {{ form.email_coordinador.label }}
+                                        </label>
+                                        {{ form.email_coordinador }}
+                                        {% if form.email_coordinador.errors %}
+                                            <div class="validation-message error">
+                                                <i class="bi bi-exclamation-circle"></i>
+                                                {{ form.email_coordinador.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="form-group-modern">
+                                    <label>
+                                        <i class="bi bi-building"></i>
+                                        {{ form.nombre_institucion.label }}
+                                    </label>
+                                    {{ form.nombre_institucion }}
+                                    {% if form.nombre_institucion.errors %}
+                                        <div class="validation-message error">
+                                            <i class="bi bi-exclamation-circle"></i>
+                                            {{ form.nombre_institucion.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Paso 2: Fecha y Hora -->
+                            <div class="form-step" id="step2" style="display: none;">
+                                <h3 class="mb-4" style="color: #84cc16; font-weight: 700;">
+                                    <i class="bi bi-calendar-event"></i> Fecha y Hora de Visita
+                                </h3>
+
+                                <div class="form-grid">
+                                    <div class="form-group-modern">
+                                        <label>
+                                            <i class="bi bi-calendar3"></i>
+                                            {{ form.fecha_visita.label }}
+                                        </label>
+                                        {{ form.fecha_visita }}
+                                        {% if form.fecha_visita.errors %}
+                                            <div class="validation-message error">
+                                                <i class="bi bi-exclamation-circle"></i>
+                                                {{ form.fecha_visita.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="form-group-modern">
+                                        <label>
+                                            <i class="bi bi-clock"></i>
+                                            {{ form.hora_inicio.label }}
+                                        </label>
+                                        <div class="time-picker-wrapper">
+                                            <div class="time-input-display" id="timeDisplay">
+                                                <i class="bi bi-clock-fill"></i>
+                                                <span id="displayTime">Seleccionar hora</span>
+                                            </div>
+                                            {{ form.hora_inicio }}
+                                        </div>
+                                        {% if form.hora_inicio.errors %}
+                                            <div class="validation-message error">
+                                                <i class="bi bi-exclamation-circle"></i>
+                                                {{ form.hora_inicio.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Paso 3: Detalles del Grupo -->
+                            <div class="form-step" id="step3" style="display: none;">
+                                <h3 class="mb-4" style="color: #84cc16; font-weight: 700;">
+                                    <i class="bi bi-people-fill"></i> Información del Grupo
+                                </h3>
+
+                                <div class="form-grid">
+                                    <div class="form-group-modern">
+                                        <label>
+                                            <i class="bi bi-diagram-3"></i>
+                                            {{ form.tipo_grupo.label }}
+                                        </label>
+                                        {{ form.tipo_grupo }}
+                                        {% if form.tipo_grupo.errors %}
+                                            <div class="validation-message error">
+                                                <i class="bi bi-exclamation-circle"></i>
+                                                {{ form.tipo_grupo.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="form-group-modern">
+                                        <label>
+                                            <i class="bi bi-person-plus"></i>
+                                            {{ form.numero_visitantes.label }}
+                                        </label>
+                                        {{ form.numero_visitantes }}
+                                        {% if form.numero_visitantes.errors %}
+                                            <div class="validation-message error">
+                                                <i class="bi bi-exclamation-circle"></i>
+                                                {{ form.numero_visitantes.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="form-group-modern">
+                                    <label>
+                                        <i class="bi bi-chat-left-text"></i>
+                                        {{ form.observaciones.label }}
+                                    </label>
+                                    {{ form.observaciones }}
+                                    {% if form.observaciones.errors %}
+                                        <div class="validation-message error">
+                                            <i class="bi bi-exclamation-circle"></i>
+                                            {{ form.observaciones.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Acciones del formulario -->
+                    <div class="form-actions">
+                        <button type="button" class="btn-modern btn-secondary-modern" id="prevBtn" style="display: none;">
+                            <i class="bi bi-arrow-left"></i>
+                            Anterior
+                        </button>
+                        <div style="flex: 1;"></div>
+                        <button type="button" class="btn-modern btn-primary-modern" id="nextBtn">
+                            Siguiente
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
+                        <button type="submit" class="btn-modern btn-success-modern" id="submitBtn" style="display: none;" form="reservaForm">
+                            <i class="bi bi-check-circle"></i>
+                            Enviar Solicitud
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal del Reloj -->
+    <div class="clock-picker-modal" id="clockModal">
+        <div class="clock-picker-container">
+                                <div class="clock-header">
+                                    <h3><i class="bi bi-clock-history"></i> Seleccionar Hora</h3>
+                                    <div class="selected-time-display" id="selectedTimeDisplay">09:00</div>
+                                </div>
+
+                                <div class="time-restrictions">
+                                    <i class="bi bi-info-circle"></i> Horario disponible: 09:00 - 17:00
+                                </div>
+
+                                <div class="time-type-selector">
+                                    <button type="button" class="time-type-btn active" data-type="hour">
+                                        <i class="bi bi-clock"></i> Hora
+                                    </button>
+                                    <button type="button" class="time-type-btn" data-type="minute">
+                                        <i class="bi bi-stopwatch"></i> Minutos
+                                    </button>
+                                </div>
+
+                                <div class="clock-face" id="clockFace">
+                                    <div class="clock-center"></div>
+                                </div>
+
+                                <div class="clock-actions">
+                                    <button type="button" class="clock-btn clock-btn-cancel" id="cancelBtn">
+                                        <i class="bi bi-x-lg"></i> Cancelar
+                                    </button>
+                                    <button type="button" class="clock-btn clock-btn-confirm" id="confirmBtn">
+                                        <i class="bi bi-check-lg"></i> Confirmar
+                                    </button>
+                                </div>
+                            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p><i class="bi bi-lightning-charge-fill"></i> Centro de Visitantes - 2024</p>
+            <p>
+                <a href="mailto:contacto@colbun.cl" class="text-white text-decoration-none">
+                    <i class="bi bi-envelope"></i> contacto@colbun.cl
+                </a> |
+                <a href="tel:+56123456789" class="text-white text-decoration-none">
+                    <i class="bi bi-telephone"></i> +56 12 345 6789
+                </a>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Sistema de Navegación por Pasos
+        class FormWizard {
+            constructor() {
+                this.currentStep = 1;
+                this.totalSteps = 3;
+                this.prevBtn = document.getElementById('prevBtn');
+                this.nextBtn = document.getElementById('nextBtn');
+                this.submitBtn = document.getElementById('submitBtn');
+
+                this.init();
+            }
+
+            init() {
+                this.prevBtn.addEventListener('click', () => this.previousStep());
+                this.nextBtn.addEventListener('click', () => this.nextStep());
+                this.showStep(this.currentStep);
+            }
+
+            showStep(step) {
+                // Ocultar todos los pasos
+                document.querySelectorAll('.form-step').forEach(el => {
+                    el.style.display = 'none';
+                    el.classList.remove('active');
+                });
+
+                // Mostrar el paso actual con animación
+                const currentStepEl = document.getElementById(`step${step}`);
+                if (currentStepEl) {
+                    currentStepEl.style.display = 'block';
+                    setTimeout(() => currentStepEl.classList.add('active'), 10);
+                }
+
+                // Actualizar indicadores de progreso
+                document.querySelectorAll('.step').forEach((el, index) => {
+                    el.classList.remove('active', 'completed');
+                    if (index + 1 < step) {
+                        el.classList.add('completed');
+                    } else if (index + 1 === step) {
+                        el.classList.add('active');
+                    }
+                });
+
+                // Controlar botones
+                this.prevBtn.style.display = step === 1 ? 'none' : 'inline-flex';
+                this.nextBtn.style.display = step === this.totalSteps ? 'none' : 'inline-flex';
+                this.submitBtn.style.display = step === this.totalSteps ? 'inline-flex' : 'none';
+            }
+
+            nextStep() {
+                if (this.currentStep < this.totalSteps) {
+                    this.currentStep++;
+                    this.showStep(this.currentStep);
+                }
+            }
+
+            previousStep() {
+                if (this.currentStep > 1) {
+                    this.currentStep--;
+                    this.showStep(this.currentStep);
+                }
+            }
+        }
+
+        // Sistema de Reloj Elegante para Selector de Hora
+        class ElegantTimePicker {
+            constructor() {
+                this.selectedHour = 9;
+                this.selectedMinute = 0;
+                this.currentMode = 'hour';
+                this.modal = document.getElementById('clockModal');
+                this.clockFace = document.getElementById('clockFace');
+                this.timeDisplay = document.getElementById('timeDisplay');
+                this.selectedTimeDisplay = document.getElementById('selectedTimeDisplay');
+                this.hiddenInput = document.getElementById('id_hora_inicio');
+
+                this.init();
+            }
+
+            init() {
+                // Abrir modal
+                document.getElementById('timeDisplay').addEventListener('click', () => this.openModal());
+
+                // Cerrar modal
+                document.getElementById('cancelBtn').addEventListener('click', () => this.closeModal());
+
+                // Confirmar selección
+                document.getElementById('confirmBtn').addEventListener('click', () => this.confirmTime());
+
+                // Cambiar entre hora y minutos
+                document.querySelectorAll('.time-type-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => this.switchMode(e.target.closest('.time-type-btn').dataset.type));
+                });
+
+                // Cerrar al hacer clic fuera del modal
+                this.modal.addEventListener('click', (e) => {
+                    if (e.target === this.modal) this.closeModal();
+                });
+
+                // Cargar valor inicial si existe
+                if (this.hiddenInput.value) {
+                    const [hour, minute] = this.hiddenInput.value.split(':');
+                    this.selectedHour = parseInt(hour);
+                    this.selectedMinute = parseInt(minute);
+                    this.updateDisplay();
+                }
+
+                // Renderizar reloj inicial
+                this.renderClock();
+            }
+
+            openModal() {
+                this.modal.classList.add('active');
+                this.renderClock();
+            }
+
+            closeModal() {
+                this.modal.classList.remove('active');
+            }
+
+            switchMode(mode) {
+                this.currentMode = mode;
+                document.querySelectorAll('.time-type-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.type === mode);
+                });
+                this.renderClock();
+            }
+
+            renderClock() {
+                // Limpiar números anteriores
+                const existingNumbers = this.clockFace.querySelectorAll('.clock-number');
+                existingNumbers.forEach(num => num.remove());
+
+                if (this.currentMode === 'hour') {
+                    this.renderHours();
+                } else {
+                    this.renderMinutes();
+                }
+            }
+
+            renderHours() {
+                const validHours = [9, 10, 11, 12, 13, 14, 15, 16, 17];
+                const totalSlots = 12;
+
+                for (let i = 0; i < totalSlots; i++) {
+                    const angle = (i * 30 - 60) * (Math.PI / 180);
+                    const hour = i === 0 ? 12 : i;
+                    const displayHour = hour <= 8 ? hour + 12 : hour;
+
+                    // Solo mostrar horas válidas (9-17)
+                    if (validHours.includes(displayHour)) {
+                        const numberEl = this.createClockNumber(displayHour, angle, displayHour === this.selectedHour);
+                        numberEl.addEventListener('click', () => this.selectHour(displayHour));
+                        this.clockFace.appendChild(numberEl);
+                    }
+                }
+            }
+
+            renderMinutes() {
+                const validMinutes = [0, 15, 30, 45]; // Intervalos de 15 minutos
+
+                validMinutes.forEach((minute, index) => {
+                    const angle = (index * 90 - 60) * (Math.PI / 180);
+                    const numberEl = this.createClockNumber(minute.toString().padStart(2, '0'), angle, minute === this.selectedMinute);
+                    numberEl.addEventListener('click', () => this.selectMinute(minute));
+                    this.clockFace.appendChild(numberEl);
+                });
+            }
+
+            createClockNumber(value, angle, isSelected) {
+                const numberEl = document.createElement('div');
+                numberEl.className = 'clock-number' + (isSelected ? ' selected' : '');
+                numberEl.textContent = value;
+
+                const radius = 110;
+                const x = 140 + radius * Math.cos(angle) - 20;
+                const y = 140 + radius * Math.sin(angle) - 20;
+
+                numberEl.style.left = x + 'px';
+                numberEl.style.top = y + 'px';
+
+                return numberEl;
+            }
+
+            selectHour(hour) {
+                this.selectedHour = hour;
+                this.updateSelectedTimeDisplay();
+                this.renderClock();
+
+                // Auto-cambiar a minutos después de seleccionar hora
+                setTimeout(() => this.switchMode('minute'), 300);
+            }
+
+            selectMinute(minute) {
+                this.selectedMinute = minute;
+                this.updateSelectedTimeDisplay();
+                this.renderClock();
+            }
+
+            updateSelectedTimeDisplay() {
+                const hourStr = this.selectedHour.toString().padStart(2, '0');
+                const minuteStr = this.selectedMinute.toString().padStart(2, '0');
+                this.selectedTimeDisplay.textContent = `${hourStr}:${minuteStr}`;
+            }
+
+            updateDisplay() {
+                const hourStr = this.selectedHour.toString().padStart(2, '0');
+                const minuteStr = this.selectedMinute.toString().padStart(2, '0');
+                this.timeDisplay.textContent = `${hourStr}:${minuteStr}`;
+                this.selectedTimeDisplay.textContent = `${hourStr}:${minuteStr}`;
+            }
+
+            confirmTime() {
+                const hourStr = this.selectedHour.toString().padStart(2, '0');
+                const minuteStr = this.selectedMinute.toString().padStart(2, '0');
+
+                // Actualizar input oculto
+                this.hiddenInput.value = `${hourStr}:${minuteStr}`;
+
+                // Actualizar display
+                this.updateDisplay();
+
+                // Cerrar modal
+                this.closeModal();
+
+                // Resetear a modo hora para próxima apertura
+                this.switchMode('hour');
+            }
+        }
+
+        // Inicializar cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializar wizard de pasos
+            new FormWizard();
+
+            // Inicializar selector de hora
+            new ElegantTimePicker();
+
+            // Validación en tiempo real
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                // Evitar validar el campo oculto de hora
+                if (input.id === 'id_hora_inicio') return;
+
+                input.addEventListener('blur', function() {
+                    validateField(this);
+                });
+
+                input.addEventListener('input', function() {
+                    if (this.classList.contains('is-invalid')) {
+                        validateField(this);
+                    }
+                });
+            });
+
+            function validateField(field) {
+                const formGroup = field.closest('.form-group-modern');
+                if (!formGroup) return;
+
+                // Remover clases previas
+                formGroup.classList.remove('valid', 'invalid');
+                field.classList.remove('is-invalid', 'is-valid');
+
+                // Validar según tipo de campo
+                if (field.hasAttribute('required') && !field.value.trim()) {
+                    formGroup.classList.add('invalid');
+                    field.classList.add('is-invalid');
+                } else if (field.value.trim()) {
+                    // Validaciones específicas
+                    if (field.type === 'email') {
+                        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        if (emailRegex.test(field.value)) {
+                            formGroup.classList.add('valid');
+                            field.classList.add('is-valid');
+                        } else {
+                            formGroup.classList.add('invalid');
+                            field.classList.add('is-invalid');
+                        }
+                    } else if (field.type === 'number') {
+                        const min = field.getAttribute('min');
+                        const max = field.getAttribute('max');
+                        const value = parseInt(field.value);
+                        if ((min && value < parseInt(min)) || (max && value > parseInt(max))) {
+                            formGroup.classList.add('invalid');
+                            field.classList.add('is-invalid');
+                        } else {
+                            formGroup.classList.add('valid');
+                            field.classList.add('is-valid');
+                        }
+                    } else {
+                        formGroup.classList.add('valid');
+                        field.classList.add('is-valid');
+                    }
+                }
+            }
+
+            // Animaciones de entrada para los campos
+            const formGroups = document.querySelectorAll('.form-group-modern');
+            formGroups.forEach((group, index) => {
+                group.style.opacity = '0';
+                group.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    group.style.transition = 'all 0.4s ease';
+                    group.style.opacity = '1';
+                    group.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>

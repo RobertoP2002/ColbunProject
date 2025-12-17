@@ -1,0 +1,12 @@
+hero-description">
+                {{ hero.hero_descripcion|default:"Descubre la magia de la energía hidroeléctrica, el ciclo del agua y la biodiversidad en un entorno natural único." }}
+            </p>
+            <a href="{% url 'creserva' %}" class="btn btn-lg hero-cta">
+                <i class="bi bi-calendar-check-fill"></i> Reserva tu Visita Ahora
+            </a>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Información del Centro -->
+    {% if info and info.act

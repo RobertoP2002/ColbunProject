@@ -1,0 +1,502 @@
+/* ========================================
+   PORTAL PÚBLICO - CENTRO DE VISITANTES COLBÚN
+   Diseño profesional y moderno con animaciones
+   ======================================== */
+
+:root {
+    /* Colores Corporativos Colbún */
+    --colbun-primary: #0047BB;
+    --colbun-primary-dark: #003388;
+    --colbun-secondary: #00A3E0;
+    --colbun-accent: #FDB913;
+    --colbun-dark: #1a1a2e;
+    --colbun-light: #f8f9fa;
+    --colbun-white: #ffffff;
+
+    /* Sombras modernas */
+    --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-medium: 0 4px 16px rgba(0, 71, 187, 0.12);
+    --shadow-strong: 0 8px 32px rgba(0, 71, 187, 0.18);
+    --shadow-hover: 0 12px 40px rgba(0, 71, 187, 0.25);
+
+    /* Transiciones suaves */
+    --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: all 0.2s ease-in-out;
+}
+
+/* ========================================
+   ESTILOS GLOBALES
+   ======================================== */
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--colbun-dark);
+    background-color: var(--colbun-white);
+    overflow-x: hidden;
+}
+
+/* Scroll suave */
+html {
+    scroll-behavior: smooth;
+}
+
+/* ========================================
+   HERO SECTION - Sección Principal
+   ======================================== */
+
+.hero-section {
+    position: relative;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 71, 187, 0.5)),
+                      url('/media/angosturadelbiobio.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(0, 71, 187, 0.3) 0%, rgba(0, 163, 224, 0.2) 100%);
+    animation: pulseOverlay 8s ease-in-out infinite;
+}
+
+@keyframes pulseOverlay {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 1; }
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    animation: fadeInUp 1s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+    margin-bottom: 1rem;
+    animation: slideInLeft 0.8s ease-out;
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.hero-subtitle {
+    font-size: 2.2rem;
+    font-weight: 700;
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.7);
+    margin-bottom: 1.5rem;
+    animation: slideInRight 0.8s ease-out;
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.hero-description {
+    font-size: 1.3rem;
+    font-weight: 500;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+    margin-bottom: 2rem;
+}
+
+.hero-cta {
+    background: linear-gradient(135deg, var(--colbun-accent) 0%, #ffc933 100%);
+    border: none;
+    padding: 1rem 2.5rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    border-radius: 50px;
+    box-shadow: 0 6px 20px rgba(253, 185, 19, 0.4);
+    transition: var(--transition-smooth);
+    animation: bounce 2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.hero-cta:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 10px 30px rgba(253, 185, 19, 0.6);
+    background: linear-gradient(135deg, #ffc933 0%, var(--colbun-accent) 100%);
+}
+
+/* ========================================
+   CARDS INFORMATIVAS - Diseño Premium
+   ======================================== */
+
+.info-card {
+    background: var(--colbun-white);
+    border-radius: 20px;
+    border: none;
+    box-shadow: var(--shadow-medium);
+    transition: var(--transition-smooth);
+    overflow: hidden;
+    position: relative;
+    height: 100%;
+}
+
+.info-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--colbun-primary), var(--colbun-secondary));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+}
+
+.info-card:hover::before {
+    transform: scaleX(1);
+}
+
+.info-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-hover);
+}
+
+.info-card .card-body {
+    padding: 2.5rem 2rem;
+}
+
+.info-icon {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+    display: inline-block;
+    transition: var(--transition-smooth);
+}
+
+.info-card:hover .info-icon {
+    transform: scale(1.2) rotate(5deg);
+}
+
+.info-card h4 {
+    font-weight: 700;
+    color: var(--colbun-dark);
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+}
+
+.info-card strong {
+    font-size: 1.8rem;
+    color: var(--colbun-primary);
+    display: block;
+    margin: 0.5rem 0;
+}
+
+/* Botón dentro de cards */
+.info-card .btn {
+    transition: var(--transition-smooth);
+    border-radius: 25px;
+    padding: 0.6rem 1.5rem;
+    font-weight: 600;
+}
+
+.info-card .btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* ========================================
+   SECCIÓN DE NOTICIAS/CONTENIDOS
+   ======================================== */
+
+.news-section {
+    background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
+    padding: 5rem 0;
+}
+
+.section-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--colbun-dark);
+    margin-bottom: 3rem;
+    position: relative;
+    display: inline-block;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--colbun-primary), var(--colbun-accent));
+    border-radius: 2px;
+}
+
+.news-card {
+    background: var(--colbun-white);
+    border-radius: 15px;
+    border: none;
+    box-shadow: var(--shadow-soft);
+    transition: var(--transition-smooth);
+    overflow: hidden;
+    height: 100%;
+}
+
+.news-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: var(--shadow-strong);
+}
+
+.news-card .badge {
+    font-size: 0.85rem;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.news-card .card-title {
+    font-weight: 700;
+    color: var(--colbun-dark);
+    font-size: 1.3rem;
+    margin: 1rem 0;
+    line-height: 1.4;
+}
+
+.news-card .card-text {
+    color: #666;
+    line-height: 1.7;
+    font-size: 1rem;
+}
+
+/* ========================================
+   FOOTER PROFESIONAL
+   ======================================== */
+
+.main-footer {
+    background: linear-gradient(135deg, var(--colbun-dark) 0%, #0f0f1e 100%);
+    color: var(--colbun-white);
+    padding: 3rem 0 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.main-footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--colbun-primary), var(--colbun-accent), var(--colbun-secondary));
+}
+
+.footer-content {
+    text-align: center;
+}
+
+.footer-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.footer-brand i {
+    color: var(--colbun-accent);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+.footer-links {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 1.5rem 0;
+}
+
+.footer-link {
+    color: var(--colbun-white);
+    text-decoration: none;
+    transition: var(--transition-fast);
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.footer-link:hover {
+    color: var(--colbun-accent);
+    transform: translateY(-2px);
+}
+
+.footer-divider {
+    width: 60%;
+    margin: 1.5rem auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.footer-copyright {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.95rem;
+}
+
+/* ========================================
+   ANIMACIONES DE ENTRADA
+   ======================================== */
+
+.fade-in {
+    animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.slide-in-bottom {
+    animation: slideInBottom 0.8s ease-out;
+}
+
+@keyframes slideInBottom {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+   ======================================== */
+
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1.8rem;
+    }
+
+    .hero-description {
+        font-size: 1.1rem;
+    }
+
+    .hero-cta {
+        padding: 0.8rem 2rem;
+        font-size: 1.1rem;
+    }
+
+    .section-title {
+        font-size: 2rem;
+    }
+
+    .info-icon {
+        font-size: 3rem;
+    }
+
+    .hero-section {
+        background-attachment: scroll;
+    }
+}
+
+@media (max-width: 576px) {
+    .hero-title {
+        font-size: 2rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1.5rem;
+    }
+
+    .info-card .card-body {
+        padding: 2rem 1.5rem;
+    }
+}
+
+/* ========================================
+   EFECTOS DE SCROLL
+   ======================================== */
+
+.scroll-reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.scroll-reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ========================================
+   UTILIDADES PERSONALIZADAS
+   ======================================== */
+
+.text-gradient {
+    background: linear-gradient(135deg, var(--colbun-primary), var(--colbun-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, var(--colbun-primary) 0%, var(--colbun-primary-dark) 100%);
+}
+
+.bg-gradient-accent {
+    background: linear-gradient(135deg, var(--colbun-accent) 0%, #ffc933 100%);
+}
+
+/* Separador decorativo */
+.section-divider {
+    width: 100%;
+    height: 80px;
+    background: linear-gradient(180deg, transparent, var(--colbun-light), transparent);
+}

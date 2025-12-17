@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testimonios - Centro Visitantes Colbún</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</head>
+<body>
+    {% include 'components/navbar.html' with public_mode=True %}
+
+    <!-- Header -->
+    <section class="bg-success text-white py-4">
+        <div class="container text-center">
+            <h1><i class="bi bi-chat-quote"></i> Testimonios de Visitantes</h1>
+            <p>Lee las experiencias de quienes nos han visitado</p>
+        </div>
+    </section>
+
+    <!-- Testimonios -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-md-12 text-end">
+                    <a href="{% url 'ccalificacion' %}" class="btn btn-success">
+                        <i class="bi bi-star"></i> Deja tu Calificación
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                {% if calificaciones %}
+                {% for cal in calificaciones %}
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5 class="card-title mb-0">
+                                        <i class="bi bi-person-circle text-primary"></i>
+                                        {{ cal.id_usuario_calificador.nombre }}
+                                    </h5>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar"></i> {{ cal.fecha_calificacion|date:"d/m/Y" }}
+                                    </small>
+                                </div>
+                                <div>
+                                    <!-- Estrellas de puntuación -->
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= cal.puntuacion %}
+                                        <i class="bi bi-star-fill text-warning"></i>
+                                        {% else %}
+                                        <i class="bi bi-star text-muted"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <p class="card-text">{{ cal.comentario }}</p>
+                            {% if cal.id_reserva %}
+                            <div class="mt-2">
+                                <span class="badge bg-secondary">
+                                    Reserva: {{ cal.id_reserva.codigo_reserva }}
+                                </span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="bi bi-info-circle"></i> 
+                        Aún no hay testimonios publicados. ¡Sé el primero en dejar tu opinión!
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4">
+        <div class="container text-center">
+            <p><i class="bi bi-lightning-charge-fill"></i> Centro de Visitantes Colbún - 2024</p>
+            <p>
+                <a href="mailto:contacto@colbun.cl" class="text-white text-decoration-none">
+                    <i class="bi bi-envelope"></i> contacto@colbun.cl
+                </a> | 
+                <a href="tel:+56123456789" class="text-white text-decoration-none">
+                    <i class="bi bi-telephone"></i> +56 12 345 6789
+                </a>
+            </p>
+        </div>
+    </footer>
+</body>
+</html>

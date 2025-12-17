@@ -1,0 +1,275 @@
+{% extends 'index.html' %}
+{% block contenido %}
+<div class="container mt-4">
+    <h2 class="alert alert-primary text-center">
+        <i class="bi bi-chat-square-text"></i> {{ titulo }}
+    </h2>
+
+    <!-- Estadísticas Rápidas -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center border-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total</h5>
+                    <h2 class="text-primary">{{ total }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Pendientes</h5>
+                    <h2 class="text-warning">{{ pendientes }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-success">
+                <div class="card-body">
+                    <h5 class="card-title">Aprobados</h5>
+                    <h2 class="text-success">{{ aprobados }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-danger">
+                <div class="card-body">
+                    <h5 class="card-title">Rechazados</h5>
+                    <h2 class="text-danger">{{ rechazados }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-3">
+        <div class="card-header bg-light">
+            <i class="bi bi-funnel"></i> Filtrar Testimonios
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-5">
+                        <label class="form-label">Estado</label>
+                        {{ form.estado }}
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">Puntuación</label>
+                        {{ form.puntuacion }}
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Buscar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de Testimonios -->
+    {% if testimonios %}
+    <div class="row">
+        {% for t in testimonios %}
+        <div class="col-md-12 mb-3">
+            <div
+                class="card {% if not t.publicado and not t.id_usuario_moderador %}border-warning{% elif t.publicado %}border-success{% else %}border-danger{% endif %}">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ t.id_usuario_calificador.nombre }}</strong>
+                        <span class="badge bg-secondary ms-2">{{ t.id_reserva.codigo_reserva }}</span>
+                        {% if not t.publicado and not t.id_usuario_moderador %}
+                        <span class="badge bg-warning text-dark ms-2">Pendiente</span>
+                        {% elif t.publicado %}
+                        <span class="badge bg-success ms-2">Aprobado</span>
+                        {% else %}
+                        <span class="badge bg-danger ms-2">Rechazado</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <small class="text-muted">{{ t.fecha_calificacion|date:"d/m/Y" }}</small>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <strong>Puntuación:</strong>
+                        {% for i in "12345" %}
+                        {% if forloop.counter <= t.puntuacion %} <i class="bi bi-star-fill text-warning"></i>
+                            {% else %}
+                            <i class="bi bi-star text-muted"></i>
+                            {% endif %}
+                            {% endfor %}
+                            <span class="ms-2">({{ t.puntuacion }}/5)</span>
+                    </div>
+                    <p class="card-text">"{{ t.comentario }}"</p>
+
+                    <div class="mt-2">
+                        <small class="text-muted">
+                            <strong>Reserva:</strong> {{ t.id_reserva.nombre_institucion }} -
+                            {{ t.id_reserva.fecha_visita|date:"d/m/Y" }}
+                        </small>
+                    </div>
+
+                    {% if t.id_usuario_moderador %}
+                    <div class="mt-2">
+                        <small class="text-muted">
+                            <i class="bi bi-person-check"></i> Moderado por: {{ t.id_usuario_moderador.nombre }}
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer text-end">
+                    {% if not t.publicado and not t.id_usuario_moderador %}
+                    <!-- Testimonio pendiente -->
+                    <button class="btn btn-success btn-sm" onclick="aprobar('{{ t.id_calificacion }}')">
+                        <i class="bi bi-check-circle"></i> Aprobar
+                    </button>
+                    <button class="btn btn-warning btn-sm" onclick="rechazar('{{ t.id_calificacion }}')">
+                        <i class="bi bi-x-circle"></i> Rechazar
+                    </button>
+                    {% elif t.publicado %}
+                    <!-- Testimonio aprobado -->
+                    <button class="btn btn-warning btn-sm" onclick="rechazar('{{ t.id_calificacion }}')">
+                        <i class="bi bi-x-circle"></i> Despublicar
+                    </button>
+                    {% else %}
+                    <!-- Testimonio rechazado -->
+                    <button class="btn btn-success btn-sm" onclick="aprobar('{{ t.id_calificacion }}')">
+                        <i class="bi bi-check-circle"></i> Aprobar
+                    </button>
+                    {% endif %}
+                    <button class="btn btn-danger btn-sm" onclick="eliminar('{{ t.id_calificacion }}')">
+                        <i class="bi bi-trash"></i> Eliminar
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Paginación -->
+    {% if testimonios.has_other_pages %}
+    <nav aria-label="Paginación">
+        <ul class="pagination justify-content-center">
+            {% if testimonios.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ testimonios.previous_page_number }}">Anterior</a>
+            </li>
+            {% endif %}
+
+            {% for num in testimonios.paginator.page_range %}
+            <li class="page-item {% if testimonios.number == num %}active{% endif %}">
+                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+            </li>
+            {% endfor %}
+
+            {% if testimonios.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ testimonios.next_page_number }}">Siguiente</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <p class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle"></i> No hay testimonios para moderar.
+    </p>
+    {% endif %}
+
+    <a href="{% url 'inicio' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+</div>
+
+<script>
+    const aprobar = (id) => {
+        Swal.fire({
+            title: "¿Aprobar este testimonio?",
+            text: "El testimonio será visible públicamente",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonColor: "#28a745",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Aprobar",
+            cancelButtonText: "Cancelar"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/colbun/aprobar-testimonio/' + id;
+
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = 'csrfmiddlewaretoken';
+                csrfInput.value = csrfToken;
+                form.appendChild(csrfInput);
+
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
+
+    const rechazar = (id) => {
+        Swal.fire({
+            title: "¿Rechazar este testimonio?",
+            text: "El testimonio no será visible públicamente",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#ffc107",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Rechazar",
+            cancelButtonText: "Cancelar"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/colbun/rechazar-testimonio/' + id;
+
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = 'csrfmiddlewaretoken';
+                csrfInput.value = csrfToken;
+                form.appendChild(csrfInput);
+
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
+
+    const eliminar = (id) => {
+        Swal.fire({
+            title: "¿Eliminar permanentemente este testimonio?",
+            text: "Esta acción no se puede revertir",
+            icon: "error",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Eliminar",
+            cancelButtonText: "Cancelar"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/colbun/eliminar-testimonio/' + id;
+
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = 'csrfmiddlewaretoken';
+                csrfInput.value = csrfToken;
+                form.appendChild(csrfInput);
+
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
+</script>
+{% endblock %}

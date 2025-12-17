@@ -1,0 +1,19 @@
+Status: 200
+Tiene variables sin renderizar: False
+
+¡ÉXITO! No hay variables sin renderizar.
+
+Contenido cerca de hero-description:
+            </h1>
+            <h2 class="hero-subtitle">Parque Angostura</h2>
+            <p class="hero-description">
+                Descubre la magia de la energía hidroeléctrica, el ciclo del agua y la biodiversidad en un entorno natural únicoo
+            </p>
+            <a href="/colbun/creserva/" class="btn btn-lg hero-cta">
+                <i class="bi bi-calendar-check-fill"></i> Reserva tu Visita Ahora
+            </a>
+        </div>
+    </section>
+    
+
+    <!-- Información del Centr

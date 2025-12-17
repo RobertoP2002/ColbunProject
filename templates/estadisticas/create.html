@@ -1,0 +1,48 @@
+{% extends 'index.html' %}
+{% load static %}
+{% block contenido %}
+{% if messages %} 
+{% for msj in messages %}
+    <script>
+        Swal.fire('{{ msj }}','','success').then(() => {
+            window.location.href = '{{ ruta }}'
+        })
+    </script>
+{% endfor %}  
+{% endif %}    
+
+<div class="container mt-4">
+    <h1 class="alert alert-dark text-center">
+        <i class="bi bi-clipboard-data"></i> {{ titulo }}
+    </h1>
+    
+    <div class="card">
+        <div class="card-body">
+            <div class="alert alert-light">
+                <i class="bi bi-info-circle"></i> 
+                <strong>Información:</strong> Registra las estadísticas diarias del Centro de Visitantes.
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                
+                <div class="text-center mt-4">
+                    <button type="reset" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-clockwise"></i> Limpiar
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-save"></i> Guardar Estadísticas
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <a href="{% url 'estadisticas' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+{% endblock %}

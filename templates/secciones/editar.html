@@ -1,0 +1,133 @@
+﻿{% extends "index.html" %}
+{% block contenido %}
+<div class="container mt-4">
+    <h2 class="alert alert-primary text-center">
+        <i class="bi bi-pencil-square"></i> {{ titulo }}
+    </h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="card mb-3">
+            <div class="card-header bg-light">
+                <strong>Estado de la Sección</strong>
+            </div>
+            <div class="card-body">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="activo" id="activo" {% if seccion.activo %}checked{% endif %}>
+                    <label class="form-check-label" for="activo">
+                        <strong>Mostrar esta sección en el portal público</strong>
+                    </label>
+                </div>
+            </div>
+        </div>
+        {% if seccion_tipo == "HERO" %}
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white"><strong>Sección Principal (Hero)</strong></div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label"><strong>Título Principal</strong></label>
+                    <input type="text" class="form-control" name="hero_titulo" value="{{ seccion.hero_titulo }}" placeholder="Ej: Centro de Visitantes">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label"><strong>Subtítulo</strong></label>
+                    <input type="text" class="form-control" name="hero_subtitulo" value="{{ seccion.hero_subtitulo }}" placeholder="Ej: Parque Angostura">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label"><strong>Descripción</strong></label>
+                    <textarea class="form-control" name="hero_descripcion" rows="3">{{ seccion.hero_descripcion }}</textarea>
+                </div>
+            </div>
+        </div>
+        {% elif seccion_tipo == "INFO_CARDS" %}
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white"><strong>Horarios</strong></div>
+            <div class="card-body">
+                <div class="mb-3"><label><strong>Días</strong></label><input type="text" class="form-control" name="horarios_dias" value="{{ seccion.horarios_dias }}"></div>
+                <div class="mb-3"><label><strong>Horario</strong></label><input type="text" class="form-control" name="horarios_horas" value="{{ seccion.horarios_horas }}"></div>
+                <div class="mb-3"><label><strong>Nota</strong></label><input type="text" class="form-control" name="horarios_nota" value="{{ seccion.horarios_nota }}"></div>
+            </div>
+        </div>
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white"><strong>Capacidad</strong></div>
+            <div class="card-body">
+                <div class="mb-3"><label><strong>Número</strong></label><input type="number" class="form-control" name="capacidad_numero" value="{{ seccion.capacidad_numero }}"></div>
+                <div class="mb-3"><label><strong>Texto</strong></label><input type="text" class="form-control" name="capacidad_texto" value="{{ seccion.capacidad_texto }}"></div>
+                <div class="mb-3"><label><strong>Nota</strong></label><input type="text" class="form-control" name="capacidad_nota" value="{{ seccion.capacidad_nota }}"></div>
+            </div>
+        </div>
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white"><strong>Ubicación</strong></div>
+            <div class="card-body">
+                <div class="mb-3"><label><strong>Región</strong></label><input type="text" class="form-control" name="ubicacion_region" value="{{ seccion.ubicacion_region }}"></div>
+                <div class="mb-3"><label><strong>Ciudad</strong></label><input type="text" class="form-control" name="ubicacion_ciudad" value="{{ seccion.ubicacion_ciudad }}"></div>
+                <div class="mb-3"><label><strong>URL Maps</strong></label><input type="url" class="form-control" name="ubicacion_mapa_url" value="{{ seccion.ubicacion_mapa_url }}"></div>
+            </div>
+        </div>
+        {% elif seccion_tipo == "EXPERIENCIAS" %}
+        <div class="card mb-3">
+            <div class="card-header bg-warning"><strong>Título Sección</strong></div>
+            <div class="card-body">
+                <input type="text" class="form-control" name="exp_titulo" value="{{ seccion.exp_titulo }}">
+            </div>
+        </div>
+        <div class="card mb-3">
+            <div class="card-header bg-warning"><strong>Experiencia 1</strong></div>
+            <div class="card-body">
+                <div class="mb-2"><label>Ícono</label><input type="text" class="form-control" name="exp1_icono" value="{{ seccion.exp1_icono }}"></div>
+                <div class="mb-2"><label>Título</label><input type="text" class="form-control" name="exp1_titulo" value="{{ seccion.exp1_titulo }}"></div>
+                <div class="mb-2"><label>Descripción</label><input type="text" class="form-control" name="exp1_descripcion" value="{{ seccion.exp1_descripcion }}"></div>
+            </div>
+        </div>
+        <div class="card mb-3">
+            <div class="card-header bg-warning"><strong>Experiencia 2</strong></div>
+            <div class="card-body">
+                <div class="mb-2"><label>Ícono</label><input type="text" class="form-control" name="exp2_icono" value="{{ seccion.exp2_icono }}"></div>
+                <div class="mb-2"><label>Título</label><input type="text" class="form-control" name="exp2_titulo" value="{{ seccion.exp2_titulo }}"></div>
+                <div class="mb-2"><label>Descripción</label><input type="text" class="form-control" name="exp2_descripcion" value="{{ seccion.exp2_descripcion }}"></div>
+            </div>
+        </div>
+        <div class="card mb-3">
+            <div class="card-header bg-warning"><strong>Experiencia 3</strong></div>
+            <div class="card-body">
+                <div class="mb-2"><label>Ícono</label><input type="text" class="form-control" name="exp3_icono" value="{{ seccion.exp3_icono }}"></div>
+                <div class="mb-2"><label>Título</label><input type="text" class="form-control" name="exp3_titulo" value="{{ seccion.exp3_titulo }}"></div>
+                <div class="mb-2"><label>Descripción</label><input type="text" class="form-control" name="exp3_descripcion" value="{{ seccion.exp3_descripcion }}"></div>
+            </div>
+        </div>
+        <div class="card mb-3">
+            <div class="card-header bg-warning"><strong>Experiencia 4</strong></div>
+            <div class="card-body">
+                <div class="mb-2"><label>Ícono</label><input type="text" class="form-control" name="exp4_icono" value="{{ seccion.exp4_icono }}"></div>
+                <div class="mb-2"><label>Título</label><input type="text" class="form-control" name="exp4_titulo" value="{{ seccion.exp4_titulo }}"></div>
+                <div class="mb-2"><label>Descripción</label><input type="text" class="form-control" name="exp4_descripcion" value="{{ seccion.exp4_descripcion }}"></div>
+            </div>
+        </div>
+        {% elif seccion_tipo == "NOTICIAS" %}
+        <div class="alert alert-info">Esta sección solo controla si se muestra. Las noticias se crean desde Contenido Web.</div>
+        {% elif seccion_tipo == "CTA" %}
+        <div class="card mb-3">
+            <div class="card-header bg-danger text-white"><strong>Llamado a la Acción</strong></div>
+            <div class="card-body">
+                <div class="mb-3"><label><strong>Título</strong></label><input type="text" class="form-control" name="cta_titulo" value="{{ seccion.cta_titulo }}"></div>
+                <div class="mb-3"><label><strong>Descripción</strong></label><textarea class="form-control" name="cta_descripcion" rows="3">{{ seccion.cta_descripcion }}</textarea></div>
+            </div>
+        </div>
+        {% elif seccion_tipo == "FOOTER" %}
+        <div class="card mb-3">
+            <div class="card-header bg-dark text-white"><strong>Pie de Página</strong></div>
+            <div class="card-body">
+                <div class="mb-3"><label><strong>Título</strong></label><input type="text" class="form-control" name="footer_titulo" value="{{ seccion.footer_titulo }}"></div>
+                <div class="mb-3"><label><strong>Subtítulo</strong></label><input type="text" class="form-control" name="footer_subtitulo" value="{{ seccion.footer_subtitulo }}"></div>
+                <div class="mb-3"><label><strong>Email</strong></label><input type="email" class="form-control" name="footer_email" value="{{ seccion.footer_email }}"></div>
+                <div class="mb-3"><label><strong>Teléfono</strong></label><input type="text" class="form-control" name="footer_telefono" value="{{ seccion.footer_telefono }}"></div>
+                <div class="mb-3"><label><strong>Dirección</strong></label><input type="text" class="form-control" name="footer_direccion" value="{{ seccion.footer_direccion }}"></div>
+                <div class="mb-3"><label><strong>Copyright</strong></label><input type="text" class="form-control" name="footer_copyright" value="{{ seccion.footer_copyright }}"></div>
+            </div>
+        </div>
+        {% endif %}
+        <div class="text-end">
+            <a href="{% url 'secciones_portal' %}" class="btn btn-secondary"><i class="bi bi-x-circle"></i> Cancelar</a>
+            <button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Guardar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

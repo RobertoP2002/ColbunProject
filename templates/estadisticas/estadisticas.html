@@ -1,0 +1,135 @@
+{% extends 'index.html' %}
+{% block contenido %}
+<div class="container mt-4">
+    <h2 class="alert alert-dark text-center">
+        <i class="bi bi-bar-chart-fill"></i> {{ titulo }}
+    </h2>
+    
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <a href="{% url 'cestadistica' %}" class="btn btn-dark">
+                <i class="bi bi-plus-circle"></i> Registrar Estadísticas
+            </a>
+        </div>
+        <div class="col-md-6 text-end">
+            <button class="btn btn-success" onclick="exportar()">
+                <i class="bi bi-file-earmark-excel"></i> Exportar a Excel
+            </button>
+        </div>
+    </div>
+
+    <!-- Resumen de Estadísticas -->
+    {% if estadisticas %}
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white text-center">
+                <div class="card-body">
+                    <h5>Total Visitantes</h5>
+                    <h2>{{ estadisticas.0.total_visitantes|default:"0" }}</h2>
+                    <small>Última actualización</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white text-center">
+                <div class="card-body">
+                    <h5>Colegios</h5>
+                    <h2>{{ estadisticas.0.visitantes_colegios|default:"0" }}</h2>
+                    <small>Última actualización</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white text-center">
+                <div class="card-body">
+                    <h5>Turistas</h5>
+                    <h2>{{ estadisticas.0.visitantes_turistas|default:"0" }}</h2>
+                    <small>Última actualización</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark text-center">
+                <div class="card-body">
+                    <h5>Visitas Web</h5>
+                    <h2>{{ estadisticas.0.visitas_web|default:"0" }}</h2>
+                    <small>Última actualización</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Tabla de Estadísticas -->
+    <div class="table-responsive">
+        {% if estadisticas %}
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Fecha</th>
+                    <th>Total Visitantes</th>
+                    <th>Colegios</th>
+                    <th>Turistas</th>
+                    <th>Reservas Aprobadas</th>
+                    <th>Visitas Web</th>
+                    <th>Actualizado Por</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in estadisticas %}
+                <tr>
+                    <td><strong>{{ e.fecha|date:"d/m/Y" }}</strong></td>
+                    <td class="text-center">{{ e.total_visitantes }}</td>
+                    <td class="text-center">{{ e.visitantes_colegios }}</td>
+                    <td class="text-center">{{ e.visitantes_turistas }}</td>
+                    <td class="text-center">{{ e.reservas_aprobadas }}</td>
+                    <td class="text-center">{{ e.visitas_web }}</td>
+                    <td>{{ e.id_usuario_actualizacion.nombre|default:"N/A" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i> No hay estadísticas registradas.
+        </p>
+        {% endif %}
+    </div>
+    
+    <a href="{% url 'inicio' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+</div>
+
+<script>
+    const exportar = () => {
+        Swal.fire({
+            title: 'Exportar Estadísticas',
+            html: `
+                <div class="mb-3">
+                    <label class="form-label">Fecha Desde:</label>
+                    <input type="date" id="fecha_desde" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Fecha Hasta:</label>
+                    <input type="date" id="fecha_hasta" class="form-control">
+                </div>
+                <small class="text-muted">Deja en blanco para exportar todas</small>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Exportar',
+            cancelButtonText: 'Cancelar',
+            preConfirm: () => {
+                const desde = document.getElementById('fecha_desde').value || '0';
+                const hasta = document.getElementById('fecha_hasta').value || '0';
+                return { desde, hasta };
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const { desde, hasta } = result.value;
+                window.open(`/colbun/estadisticasexcel/${desde}/${hasta}`);
+            }
+        });
+    }
+</script>
+{% endblock %}

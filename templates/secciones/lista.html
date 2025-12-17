@@ -1,0 +1,64 @@
+{% extends 'index.html' %}
+{% block contenido %}
+<div class="container mt-4">
+    <h2 class="alert alert-info text-center">
+        <i class="bi bi-layout-text-window-reverse"></i> {{ titulo }}
+    </h2>
+    
+    <div class="alert alert-success">
+        <i class="bi bi-info-circle"></i> <strong>¡Nuevo Sistema Simplificado!</strong><br>
+        Ahora puedes editar cada sección de la página de inicio de forma fácil. Solo selecciona la sección que quieres modificar y edita los campos correspondientes. <strong>No necesitas saber HTML.</strong>
+    </div>
+
+    <div class="row g-3">
+        {% for seccion in secciones %}
+        <div class="col-md-6">
+            <div class="card h-100 {% if not seccion.activo %}border-warning{% endif %}">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>{{ seccion.get_seccion_display }}</strong>
+                    {% if seccion.activo %}
+                    <span class="badge bg-success">Activa</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark">Desactivada</span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <p class="card-text text-muted mb-3">
+                        {% if seccion.seccion == 'HERO' %}
+                        Título principal, subtítulo y descripción de la sección hero
+                        {% elif seccion.seccion == 'INFO_CARDS' %}
+                        Horarios, capacidad de grupos y ubicación
+                        {% elif seccion.seccion == 'EXPERIENCIAS' %}
+                        Las 4 tarjetas de experiencias (Energía, Biodiversidad, etc.)
+                        {% elif seccion.seccion == 'NOTICIAS' %}
+                        Mostrar/ocultar la sección de noticias
+                        {% elif seccion.seccion == 'CTA' %}
+                        Llamado a la acción final
+                        {% elif seccion.seccion == 'FOOTER' %}
+                        Información de contacto en el pie de página
+                        {% endif %}
+                    </p>
+                    <small class="text-muted">
+                        <i class="bi bi-clock"></i> Última actualización: {{ seccion.fecha_actualizacion|date:"d/m/Y H:i" }}
+                    </small>
+                </div>
+                <div class="card-footer text-end">
+                    <a href="{% url 'editar_seccion' seccion.seccion %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-pencil-square"></i> Editar
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'inicio' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+        <a href="{% url 'portal' %}" class="btn btn-success" target="_blank">
+            <i class="bi bi-eye"></i> Ver Portal Público
+        </a>
+    </div>
+</div>
+{% endblock %}

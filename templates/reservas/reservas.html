@@ -1,0 +1,183 @@
+{% extends 'index.html' %}
+{% block contenido %}
+<div class="container mt-4">
+    <h2 class="alert alert-success text-center">
+        <i class="bi bi-calendar-check-fill"></i> {{ titulo }}
+    </h2>
+    
+    <div class="mt-3 mb-3 text-end">
+        <a href="{% url 'creserva' %}" class="btn btn-success">
+            <i class="bi bi-calendar-plus"></i> Nueva Reserva
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-3">
+        <div class="card-header bg-light">
+            <i class="bi bi-funnel"></i> Filtrar Reservas
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-3">
+                        <label class="form-label">Estado</label>
+                        {{ form.estado }}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Tipo de Grupo</label>
+                        {{ form.tipo_grupo }}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Desde</label>
+                        {{ form.fecha_desde }}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Hasta</label>
+                        {{ form.fecha_hasta }}
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        {% if reservas %}
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Código</th>
+                    <th>Fecha Visita</th>
+                    <th>Hora</th>
+                    <th>Coordinador</th>
+                    <th>Email</th>
+                    <th>Institución</th>
+                    <th>Tipo Grupo</th>
+                    <th>N° Visitantes</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reservas %}
+                <tr>
+                    <td><strong>{{ r.codigo_reserva }}</strong></td>
+                    <td>{{ r.fecha_visita|date:"d/m/Y" }}</td>
+                    <td>{{ r.hora_inicio }}</td>
+                    <td>{{ r.nombre_coordinador }}</td>
+                    <td><small>{{ r.email_coordinador }}</small></td>
+                    <td>{{ r.nombre_institucion }}</td>
+                    <td><span class="badge bg-info">{{ r.tipo_grupo }}</span></td>
+                    <td class="text-center">{{ r.numero_visitantes }}</td>
+                    <td>
+                        {% if r.estado == 'PENDIENTE' %}
+                        <span class="badge bg-warning text-dark">Pendiente</span>
+                        {% elif r.estado == 'APROBADA' %}
+                        <span class="badge bg-success">Aprobada</span>
+                        {% else %}
+                        <span class="badge bg-danger">Rechazada</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center" nowrap>
+                        <a href="{% url 'areserva' r.id_reserva %}" class="btn btn-primary btn-sm" title="Aprobar/Rechazar">
+                            <i class="bi bi-check-circle"></i>
+                        </a>
+                        <a href="{% url 'ereserva' r.id_reserva %}" class="btn btn-warning btn-sm" title="Editar">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                        <button class="btn btn-danger btn-sm" onclick="eliminar('{{ r.id_reserva }}')" title="Eliminar">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Paginación -->
+        <nav aria-label="Paginación">
+            <ul class="pagination justify-content-center">
+                {% if reservas.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ reservas.previous_page_number }}">Anterior</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Anterior</span>
+                </li>
+                {% endif %}
+
+                {% for num in reservas.paginator.page_range %}
+                    {% if reservas.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > reservas.number|add:'-5' and num < reservas.number|add:'5' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if reservas.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ reservas.next_page_number }}">Siguiente</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Siguiente</span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        {% else %}
+        <p class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i> No hay reservas registradas.
+        </p>
+        {% endif %}
+    </div>
+    
+    <a href="{% url 'inicio' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+</div>
+
+<script>
+    const eliminar = (id) => {
+        Swal.fire({
+            title: "¿Estás seguro de eliminar esta reserva?",
+            text: "No podrás revertir los cambios",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#3085d6",
+            confirmButtonText: "Eliminar",
+            cancelButtonText: "Cancelar"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Crear formulario dinámico para enviar POST
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/colbun/eliminarreserva/' + id;
+
+                // Agregar token CSRF
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = 'csrfmiddlewaretoken';
+                csrfInput.value = csrfToken;
+                form.appendChild(csrfInput);
+
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
+</script>
+{% endblock %}

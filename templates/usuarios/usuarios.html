@@ -1,0 +1,107 @@
+{% extends 'index.html' %}
+{% block contenido %}
+<div class="container mt-4">
+    {% csrf_token %}
+    <h2 class="alert alert-primary text-center">
+        <i class="bi bi-people-fill"></i> {{ titulo }}
+    </h2>
+    
+    {% if perms.colbunApp.add_usuario %}
+    <div class="mt-3 mb-3 text-end">
+        <a href="{% url 'cusuario' %}" class="btn btn-primary">
+            <i class="bi bi-person-plus-fill"></i> Crear Usuario
+        </a>
+    </div>
+    {% endif %}
+    
+    <div class="table-responsive">
+        {% if usuarios %}
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Tipo</th>
+                    <th>Rol</th>
+                    <th>Institución</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                <tr>
+                    <td>{{ u.id_usuario }}</td>
+                    <td>{{ u.nombre }}</td>
+                    <td>{{ u.email }}</td>
+                    <td><span class="badge bg-info">{{ u.tipo_usuario }}</span></td>
+                    <td><span class="badge bg-secondary">{{ u.rol }}</span></td>
+                    <td>{{ u.institucion|default:"N/A" }}</td>
+                    <td>
+                        {% if u.activo %}
+                        <span class="badge bg-success">Activo</span>
+                        {% else %}
+                        <span class="badge bg-danger">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center" nowrap>
+                        {% if perms.colbunApp.change_usuario %}
+                        <a href="{% url 'eusuario' u.id_usuario %}" class="btn btn-warning btn-sm">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                        {% endif %}
+                        {% if perms.colbunApp.delete_usuario %}
+                        <button class="btn btn-danger btn-sm" onclick="eliminar('{{ u.id_usuario }}')">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i> No hay usuarios registrados.
+        </p>
+        {% endif %}
+    </div>
+    <a href="{% url 'inicio' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+</div>
+
+<script>
+    const eliminar = (id) => {
+        Swal.fire({
+            title: "¿Estás seguro de eliminar este usuario?",
+            text: "No podrás revertir los cambios",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#3085d6",
+            confirmButtonText: "Eliminar",
+            cancelButtonText: "Cancelar"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Crear formulario POST para seguridad CSRF
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/colbun/eliminarusuario/' + id;
+
+                // Agregar token CSRF
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = 'csrfmiddlewaretoken';
+                csrfInput.value = csrfToken;
+                form.appendChild(csrfInput);
+
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
+</script>
+{% endblock %}

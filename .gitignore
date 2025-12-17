@@ -1,0 +1,53 @@
+# Entorno Virtual
+venv/
+env/
+ENV/
+.venv
+
+# Python
+*.py[cod]
+*$py.class
+*.so
+__pycache__/
+*.pyc
+.Python
+
+# Django
+*.log
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/static_root/
+
+# Media files (archivos subidos por usuarios)
+media/
+!media/.gitkeep
+
+# Logs
+logs/
+*.log
+
+# Base de datos local
+*.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Configuración sensible
+.env
+.env.local
+local_settings.py
+
+# Archivos de sistema
+Thumbs.db
+desktop.ini
+
+# Archivos temporales
+*.bak
+*.tmp
+nul

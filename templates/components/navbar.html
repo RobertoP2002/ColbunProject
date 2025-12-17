@@ -1,0 +1,274 @@
+{% load static %}
+<!-- ========================================
+     NAVBAR UNIVERSAL - CENTRO DE VISITANTES COLBÚN
+     Navbar unificada con separación de módulos por rol
+     ======================================== -->
+
+<nav class="navbar navbar-expand-lg colbun-navbar {% if public_mode %}public-mode{% endif %}">
+    <div class="container-fluid">
+
+        <!-- BRAND / LOGO -->
+        <a class="navbar-brand"
+            href="{% if user.is_authenticated %}{% url 'inicio' %}{% else %}{% url 'portal' %}{% endif %}">
+            <img src="/media/colbunimage1.png" alt="Logo Colbún" class="brand-logo">
+            <div class="brand-text">
+                <span class="brand-title">Centro de Visitantes</span>
+                <span class="brand-subtitle">Parque Angostura</span>
+            </div>
+        </a>
+
+        <!-- MOBILE TOGGLER -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+            aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- MAIN NAVIGATION -->
+        <div class="collapse navbar-collapse" id="mainNavbar">
+
+            {% if user.is_authenticated %}
+            {% comment %}
+            Verificar el rol del usuario para mostrar el menú correcto
+            - Usuarios PUBLICO/VISITANTE: Menú público
+            - Usuarios ADMINISTRADOR/COORDINADOR/EDITOR: Menú admin
+            {% endcomment %}
+
+            {% if user_role == 'PUBLICO' or user_tipo == 'VISITANTE' %}
+            <!-- ====================================
+                         MENÚ PÚBLICO (Usuario autenticado público)
+                         ==================================== -->
+            <ul class="navbar-nav me-auto">
+
+                <!-- INICIO -->
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/colbun/' %}active{% endif %}" href="{% url 'portal' %}">
+                        <i class="bi bi-house-door-fill"></i>
+                        <span>Inicio</span>
+                    </a>
+                </li>
+
+                <!-- NOVEDADES / GALERÍA -->
+                <li class="nav-item">
+                    <a class="nav-link {% if 'galeria' in request.path %}active{% endif %}" href="{% url 'galeria' %}">
+                        <i class="bi bi-images"></i>
+                        <span>Galería</span>
+                    </a>
+                </li>
+
+                <!-- TESTIMONIOS -->
+                <li class="nav-item">
+                    <a class="nav-link {% if 'testimonios' in request.path %}active{% endif %}"
+                        href="{% url 'testimonios' %}">
+                        <i class="bi bi-chat-quote-fill"></i>
+                        <span>Testimonios</span>
+                    </a>
+                </li>
+
+                <!-- RESERVAR VISITA -->
+                <li class="nav-item">
+                    <a class="nav-link {% if 'creserva' in request.path %}active{% endif %}"
+                        href="{% url 'creserva' %}">
+                        <i class="bi bi-calendar-plus-fill"></i>
+                        <span>Reservar Visita</span>
+                    </a>
+                </li>
+
+            </ul>
+
+            <!-- SECCIÓN DE USUARIO PÚBLICO -->
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+                    <span class="user-name">{{ user.username }}</span>
+                </div>
+
+                <form method="post" action="{% url 'logout' %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-logout">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Salir</span>
+                    </button>
+                </form>
+            </div>
+
+            {% else %}
+            <!-- ====================================
+                         MENÚ ADMINISTRADOR (Usuario autenticado admin)
+                         ==================================== -->
+            <ul class="navbar-nav me-auto">
+
+                <!-- INICIO / DASHBOARD -->
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'inicio' %}">
+                        <i class="bi bi-house-door-fill"></i>
+                        <span>Inicio</span>
+                    </a>
+                </li>
+
+                <!-- GESTIÓN DE USUARIOS -->
+                {% if perms.colbunApp.view_usuario %}
+                <li class="nav-item">
+                    <a class="nav-link {% if 'usuarios' in request.path %}active{% endif %}"
+                        href="{% url 'usuarios' %}">
+                        <i class="bi bi-people-fill"></i>
+                        <span>Usuarios</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                <!-- RESERVAS -->
+                {% if perms.colbunApp.view_reserva %}
+                <li class="nav-item">
+                    <a class="nav-link {% if 'reservas' in request.path %}active{% endif %}"
+                        href="{% url 'reservas' %}">
+                        <i class="bi bi-calendar-check-fill"></i>
+                        <span>Reservas</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                <!-- CONTENIDO WEB -->
+                {% if perms.colbunApp.view_contenidoweb %}
+                <li class="nav-item">
+                    <a class="nav-link {% if 'contenidos' in request.path %}active{% endif %}"
+                        href="{% url 'contenidos' %}">
+                        <i class="bi bi-file-earmark-text-fill"></i>
+                        <span>Contenido Web</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                <!-- MULTIMEDIA -->
+                <li class="nav-item">
+                    <a class="nav-link {% if 'multimedia' in request.path %}active{% endif %}"
+                        href="{% url 'multimedia' %}">
+                        <i class="bi bi-images"></i>
+                        <span>Galería</span>
+                    </a>
+                </li>
+
+                <!-- MODERAR TESTIMONIOS -->
+                <li class="nav-item">
+                    <a class="nav-link {% if 'moderar-testimonios' in request.path %}active{% endif %}"
+                        href="{% url 'moderar_testimonios' %}">
+                        <i class="bi bi-chat-square-text"></i>
+                        <span>Moderar Testimonios</span>
+                    </a>
+                </li>
+
+                <!-- SECCIONES DEL PORTAL -->
+                <li class="nav-item">
+                    <a class="nav-link {% if 'secciones-portal' in request.path or 'editar-seccion' in request.path %}active{% endif %}"
+                        href="{% url 'secciones_portal' %}">
+                        <i class="bi bi-layout-text-window-reverse"></i>
+                        <span>Secciones del Portal</span>
+                    </a>
+                </li>
+
+                <!-- ESTADÍSTICAS -->
+                <li class="nav-item">
+                    <a class="nav-link {% if 'estadisticas' in request.path %}active{% endif %}"
+                        href="{% url 'estadisticas' %}">
+                        <i class="bi bi-bar-chart-fill"></i>
+                        <span>Estadísticas</span>
+                    </a>
+                </li>
+
+            </ul>
+
+            <!-- SECCIÓN DE USUARIO ADMIN -->
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+                    <span class="user-name">{{ user.username }}</span>
+                </div>
+
+                <form method="post" action="{% url 'logout' %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-logout">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Salir</span>
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <!-- ====================================
+                     MENÚ PÚBLICO (Visitante/Invitado)
+                     ==================================== -->
+            <ul class="navbar-nav me-auto">
+
+                <!-- INICIO -->
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/colbun/' %}active{% endif %}" href="{% url 'portal' %}">
+                        <i class="bi bi-house-door-fill"></i>
+                        <span>Inicio</span>
+                    </a>
+                </li>
+
+                <!-- NOVEDADES / GALERÍA -->
+                <li class="nav-item">
+                    <a class="nav-link {% if 'galeria' in request.path %}active{% endif %}" href="{% url 'galeria' %}">
+                        <i class="bi bi-images"></i>
+                        <span>Galería</span>
+                    </a>
+                </li>
+
+                <!-- TESTIMONIOS -->
+                <li class="nav-item">
+                    <a class="nav-link {% if 'testimonios' in request.path %}active{% endif %}"
+                        href="{% url 'testimonios' %}">
+                        <i class="bi bi-chat-quote-fill"></i>
+                        <span>Testimonios</span>
+                    </a>
+                </li>
+
+                <!-- RESERVAR VISITA -->
+                <li class="nav-item">
+                    <a class="nav-link {% if 'creserva' in request.path %}active{% endif %}"
+                        href="{% url 'creserva' %}">
+                        <i class="bi bi-calendar-plus-fill"></i>
+                        <span>Reservar Visita</span>
+                    </a>
+                </li>
+
+            </ul>
+
+            <!-- BOTÓN DE LOGIN -->
+            <div class="user-section">
+                <a href="/accounts/login/" class="btn btn-login">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    <span>Iniciar Sesión</span>
+                </a>
+            </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+</nav>
+
+<!-- Script para efecto sticky mejorado -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const navbar = document.querySelector('.colbun-navbar');
+        let lastScroll = 0;
+
+        window.addEventListener('scroll', function () {
+            const currentScroll = window.pageYOffset;
+
+            if (currentScroll > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+
+            lastScroll = currentScroll;
+        });
+    });
+</script>

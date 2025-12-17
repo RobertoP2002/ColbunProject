@@ -1,0 +1,49 @@
+{% extends 'index.html' %}
+{% load static %}
+{% block contenido %}
+{% if messages %} 
+{% for msj in messages %}
+    <script>
+        Swal.fire('{{ msj }}','','success').then(() => {
+            window.location.href = '{{ ruta }}'
+        })
+    </script>
+{% endfor %}  
+{% endif %}    
+
+<div class="container mt-4">
+    <h1 class="alert alert-warning text-center">
+        <i class="bi bi-cloud-upload"></i> {{ titulo }}
+    </h1>
+    
+    <div class="card">
+        <div class="card-body">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> 
+                <strong>Formatos permitidos:</strong> Imágenes (JPG, PNG, GIF), Videos (MP4, AVI), Documentos (PDF)
+            </div>
+            
+            <!-- multipart/form-data permite enviar archivos por el formulario -->
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.as_p }}
+                
+                <div class="text-center mt-4">
+                    <button type="reset" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-clockwise"></i> Limpiar
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-upload"></i> Subir Archivo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <a href="{% url 'multimedia' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+{% endblock %}
